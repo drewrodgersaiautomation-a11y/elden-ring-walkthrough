@@ -1,0 +1,1127 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elden Ring - 100% Interactive Checklist</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold:#c8aa6e;--gold-bright:#f0d080;--gold-dim:#8b7340;
+  --bg:#08080d;--bg-card:#101018;--bg-hover:#181822;--bg-step:#0c0c14;
+  --text:#d0cbc0;--text-dim:#8a857a;--text-muted:#555;
+  --red:#b03030;--red-soft:#3a1818;--green:#3a8a3a;--green-soft:#182818;
+  --green-bright:#5cb85c;--blue:#5080b0;--purple:#8060b0;
+  --border:#222230;--border-gold:rgba(200,170,110,0.25);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'EB Garamond',Georgia,serif;font-size:18px;line-height:1.75}
+.wrap{max-width:860px;margin:0 auto;padding:40px 20px 140px}
+
+/* -- PROGRESS BAR -- */
+.progress-bar-wrap{position:sticky;top:0;z-index:100;background:rgba(8,8,13,0.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--border-gold);padding:12px 20px;display:flex;align-items:center;gap:16px}
+.progress-bar-track{flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold-dim),var(--gold));border-radius:3px;transition:width 0.4s ease}
+.progress-label{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--gold);white-space:nowrap;min-width:90px;text-align:right}
+.progress-pct{font-family:'Cinzel',serif;font-size:11px;color:var(--text-dim);white-space:nowrap}
+
+/* -- FILTER BUTTONS -- */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px;margin-top:8px}
+.filter-btn{font-family:'Cinzel',serif;font-size:11px;letter-spacing:1px;text-transform:uppercase;padding:6px 14px;border-radius:3px;border:1px solid var(--border);background:transparent;color:var(--text-dim);cursor:pointer;transition:all .2s}
+.filter-btn:hover{border-color:var(--border-gold);color:var(--gold)}
+.filter-btn.active{border-color:var(--gold);color:var(--gold);background:rgba(200,170,110,0.08)}
+.reset-btn{font-family:'Cinzel',serif;font-size:11px;letter-spacing:1px;text-transform:uppercase;padding:6px 14px;border-radius:3px;border:1px solid rgba(176,48,48,0.4);background:transparent;color:#c07070;cursor:pointer;transition:all .2s;margin-left:auto}
+.reset-btn:hover{border-color:var(--red);color:#d08080;background:var(--red-soft)}
+.jump-btn{font-family:'Cinzel',serif;font-size:11px;letter-spacing:1px;text-transform:uppercase;padding:6px 14px;border-radius:3px;border:1px solid rgba(200,170,110,0.4);background:transparent;color:var(--gold);cursor:pointer;transition:all .2s}
+.jump-btn:hover{border-color:var(--gold);background:rgba(200,170,110,0.08)}
+.save-btn{font-family:'Cinzel',serif;font-size:11px;letter-spacing:1px;text-transform:uppercase;padding:6px 14px;border-radius:3px;border:1px solid rgba(80,128,176,0.4);background:transparent;color:#80a8d0;cursor:pointer;transition:all .2s}
+.save-btn:hover{border-color:var(--blue);color:#a0c0e0;background:rgba(80,128,176,0.08)}
+
+/* -- HEADER -- */
+.hdr{text-align:center;padding:50px 0 36px;border-bottom:1px solid var(--border-gold);margin-bottom:24px}
+.hdr h1{font-family:'Cinzel',serif;font-weight:900;font-size:clamp(26px,5vw,44px);color:var(--gold);letter-spacing:3px;text-transform:uppercase;text-shadow:0 0 50px rgba(200,170,110,0.15)}
+.hdr .sub{font-family:'Cinzel',serif;font-size:13px;color:var(--text-dim);letter-spacing:5px;text-transform:uppercase;margin-top:6px}
+.hdr .meta{margin-top:24px;font-size:15px;color:var(--text-dim);font-style:italic;line-height:1.6}
+
+/* -- LEGEND -- */
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:28px;padding:16px 20px;background:var(--bg-card);border:1px solid var(--border);border-radius:6px}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text-dim)}
+.legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.dot-boss{background:var(--red)}.dot-legendary{background:var(--gold)}.dot-quest{background:var(--blue)}.dot-level{background:var(--green)}.dot-warn{background:#c04040}
+
+/* -- STEPS -- */
+.step{background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:20px 22px 20px 60px;margin-bottom:14px;position:relative;transition:border-color .2s,opacity .3s,background .2s;cursor:pointer}
+.step:hover{border-color:var(--border-gold)}
+.step.done{opacity:0.45;background:var(--bg-step)}
+.step.done h3{text-decoration:line-through;color:var(--text-muted)}
+.step.done .step-num{color:var(--text-muted)}
+.step.done:hover{opacity:0.7}
+.step.hidden{display:none}
+
+/* -- CHECKBOX -- */
+.step-checkbox{position:absolute;left:18px;top:22px;width:24px;height:24px;border:2px solid var(--border-gold);border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;background:transparent}
+.step.done .step-checkbox{background:var(--green);border-color:var(--green-bright)}
+.step-checkbox svg{display:none;width:14px;height:14px}
+.step.done .step-checkbox svg{display:block}
+
+.step-num{font-family:'Cinzel',serif;font-weight:700;font-size:13px;color:var(--text-muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.step-num .badge{font-family:'JetBrains Mono',monospace;font-size:11px;padding:2px 8px;border-radius:3px;font-weight:500;letter-spacing:0}
+.badge-boss{background:rgba(176,48,48,0.2);color:#d06060;border:1px solid rgba(176,48,48,0.3)}
+.badge-legendary{background:rgba(200,170,110,0.15);color:var(--gold);border:1px solid var(--border-gold)}
+.badge-quest{background:rgba(80,128,176,0.15);color:var(--blue);border:1px solid rgba(80,128,176,0.3)}
+.badge-level{background:rgba(58,138,58,0.15);color:var(--green);border:1px solid rgba(58,138,58,0.3)}
+.step h3{font-family:'Cinzel',serif;font-size:17px;color:var(--gold-bright);margin-bottom:8px;line-height:1.4}
+.step p{margin-bottom:6px}
+.step ul{padding-left:20px;margin-top:6px}
+.step li{margin-bottom:3px}
+
+/* -- WARNINGS -- */
+.warn{background:var(--red-soft);border:1px solid rgba(176,48,48,0.35);border-left:3px solid var(--red);border-radius:0 6px 6px 0;padding:16px 20px;margin-bottom:14px}
+.warn h4{font-family:'Cinzel',serif;font-size:13px;color:#d06060;text-transform:uppercase;letter-spacing:2px;margin-bottom:4px}
+.warn p{color:#c0a0a0;font-size:16px}
+
+/* -- TIPS -- */
+.tip{background:var(--green-soft);border:1px solid rgba(58,138,58,0.3);border-left:3px solid var(--green);border-radius:0 6px 6px 0;padding:16px 20px;margin-bottom:14px}
+.tip h4{font-family:'Cinzel',serif;font-size:13px;color:#60b060;text-transform:uppercase;letter-spacing:2px;margin-bottom:4px}
+.tip p{color:#a0c0a0;font-size:16px}
+
+/* -- PHASE DIVIDERS -- */
+.phase{margin:48px 0 24px;padding-bottom:12px;border-bottom:1px solid var(--border-gold)}
+.phase h2{font-family:'Cinzel',serif;font-size:clamp(20px,3.5vw,28px);color:var(--gold);letter-spacing:2px}
+.phase .pdesc{color:var(--text-dim);font-size:15px;font-style:italic;margin-top:4px}
+.phase .plevel{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-muted);margin-top:6px;letter-spacing:1px}
+
+/* -- DIVIDERS -- */
+hr.div{border:none;border-top:1px solid var(--border-gold);margin:56px 0}
+
+/* -- STAT BLOCK -- */
+.stats{background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:20px;margin-bottom:14px;font-family:'JetBrains Mono',monospace;font-size:14px;line-height:1.9;color:var(--text-dim)}
+.stats strong{color:var(--gold)}
+
+/* -- FOOTER -- */
+footer{text-align:center;padding-top:32px;border-top:1px solid var(--border);color:var(--text-muted);font-size:14px;font-style:italic;margin-top:40px}
+
+/* -- COMPLETE BANNER -- */
+.complete-banner{display:none;text-align:center;padding:32px;background:rgba(58,138,58,0.12);border:1px solid rgba(58,138,58,0.4);border-radius:6px;margin-bottom:24px}
+.complete-banner.visible{display:block}
+.complete-banner h2{font-family:'Cinzel',serif;color:var(--green-bright);font-size:24px;margin-bottom:8px}
+.complete-banner p{color:#a0c0a0;font-size:16px}
+
+/* -- RESPONSIVE -- */
+@media(max-width:600px){.wrap{padding:20px 14px 100px}.legend{flex-direction:column;gap:8px}.filters{gap:6px}.progress-bar-wrap{padding:10px 14px;gap:10px}}
+</style>
+</head>
+<body>
+
+<!-- STICKY PROGRESS BAR -->
+<div class="progress-bar-wrap">
+  <div class="progress-pct" id="pct">0%</div>
+  <div class="progress-bar-track">
+    <div class="progress-bar-fill" id="bar" style="width:0%"></div>
+  </div>
+  <div class="progress-label" id="label">0 / 0</div>
+</div>
+
+<div class="wrap">
+
+<div class="hdr">
+  <h1>Elden Ring</h1>
+  <div class="sub">Iron-Clad 100% Achievement Checklist</div>
+  <div class="meta">
+    Starting point: End of Lucky's early OP build video<br>
+    Build: Str/Dex - Bloodhound's Fang +9 &bull; ~Level 45 &bull; 18 STR / 17 DEX / 15 FTH / 10 ARC<br>
+    Goal: All base-game achievements with ending and missable-item requirements called out
+  </div>
+</div>
+
+<div class="complete-banner" id="completeBanner">
+  <h2>Elden Ring - 100% Complete</h2>
+  <p>Checklist complete. Verify the three ending achievements before calling it 100%.</p>
+</div>
+
+<!-- FILTERS -->
+<div class="filters">
+  <button class="filter-btn active" data-filter="all">All Steps</button>
+  <button class="filter-btn" data-filter="remaining">Remaining</button>
+  <button class="filter-btn" data-filter="done">Completed</button>
+  <button class="filter-btn" data-filter="boss">Bosses</button>
+  <button class="filter-btn" data-filter="legendary">Legendary</button>
+  <button class="jump-btn" id="jumpBtn">&#9654; Resume</button>
+  <button class="save-btn" id="copyBtn">Copy Save</button>
+  <button class="save-btn" id="loadBtn">Load Save</button>
+  <button class="reset-btn" id="resetBtn">Reset All</button>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><span class="legend-dot dot-boss"></span> Boss Fight</div>
+  <div class="legend-item"><span class="legend-dot dot-legendary"></span> Legendary Item (Achievement)</div>
+  <div class="legend-item"><span class="legend-dot dot-quest"></span> Questline Step</div>
+  <div class="legend-item"><span class="legend-dot dot-level"></span> Level / Build</div>
+  <div class="legend-item"><span class="legend-dot dot-warn"></span> Missable Warning</div>
+</div>
+
+<!-- PART 1: WEEPING PENINSULA -->
+<div class="phase">
+  <h2>Weeping Peninsula</h2>
+  <div class="pdesc">Before Stormveil. Clean up the south while you're overpowered for this area.</div>
+  <div class="plevel">RECOMMENDED LEVEL: 40-50 &bull; WEAPON: Bloodhound's Fang +9</div>
+</div>
+
+<div class="step" data-id="1" data-tags="level">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 1 <span class="badge badge-level">LEVEL</span></div>
+  <h3>Spend Your Runes &amp; Set Your Stats</h3>
+  <p>Before anything else, make sure you've consumed all the Golden Runes sitting in your inventory from the video guide. Level up at a grace. Your stat priority for the rest of the game:</p>
+  <ul>
+    <li><strong>Vigor</strong> ? push toward 40 as soon as possible (eventual target: 60)</li>
+    <li><strong>Dexterity</strong> ? primary damage stat, push toward 80 over time</li>
+    <li><strong>Strength</strong> ? already at 18 minimum, push to 40 over time</li>
+    <li><strong>Endurance</strong> ? put points here when you feel your stamina is short (target: 25-30)</li>
+  </ul>
+  <p>General rule: Vigor first until 40. Then Dex. Then Str. Endurance as needed.</p>
+</div>
+
+<div class="step" data-id="2" data-tags="">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 2</div>
+  <h3>Travel to Castle Morne</h3>
+  <p>Teleport to the <strong>Bridge of Sacrifice</strong> grace in southern Limgrave. Cross into the Weeping Peninsula. Head south along the road toward Castle Morne at the very bottom of the map. Grab every grace you pass. At <strong>Castle Morne</strong>, enter and fight through the castle - enemies are trivial at your level.</p>
+</div>
+
+<div class="step" data-id="3" data-tags="legendary boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 3 <span class="badge badge-legendary">LEGENDARY</span></div>
+  <h3>Defeat Leonine Misbegotten ? Grafted Blade Greatsword</h3>
+  <p>At the bottom of Castle Morne, drop down to the beach. Fight <strong>Leonine Misbegotten</strong>. Easy boss - very aggressive but fragile. Use Bloodhound's Finesse (L2) to punish his combos. He drops the <strong>Grafted Blade Greatsword</strong> - Legendary Armament 1 of 9. You don't need to use it, just hold onto it.</p>
+</div>
+
+<div class="step" data-id="4" data-tags="legendary boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 4 <span class="badge badge-legendary">LEGENDARY</span></div>
+  <h3>Clear Tombsward Catacombs ? Lhutel the Headless</h3>
+  <p>Teleport back north to the Weeping Peninsula. Find the <strong>Tombsward Catacombs</strong> entrance southwest of the Minor Erdtree (it's built into the hillside). Clear the dungeon - pull the lever to open the boss door. Defeat the <strong>Cemetery Shade</strong>. It drops <strong>Lhutel the Headless</strong> spirit ashes - Legendary Ashen Remains 1 of 6.</p>
+</div>
+
+<!-- PART 2: STORMVEIL CASTLE -->
+<div class="phase">
+  <h2>Stormveil Castle</h2>
+  <div class="pdesc">The first Legacy Dungeon. You bypassed it during the video - time to go back and clear it properly.</div>
+  <div class="plevel">RECOMMENDED LEVEL: 45-55 &bull; WEAPON: Bloodhound's Fang +9</div>
+</div>
+
+<div class="tip">
+  <h4>Flask Upgrades - What They Are and Why They Matter</h4>
+  <p><strong>Golden Seeds</strong> add charges to your Sacred Flask. <strong>Sacred Tears</strong> make each charge restore more HP. Do not ride past either pickup. The <strong>Church of Irith Sacred Tear is in Liurnia after Stormveil</strong>, at the church just past the Lake-Facing Cliffs exit. Stormveil's easy Golden Seed is called out in Step 6.</p>
+</div>
+
+<div class="step" data-id="5" data-tags="boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 5 <span class="badge badge-boss">BOSS</span></div>
+  <h3>Defeat Margit, the Fell Omen</h3>
+  <p>Teleport to the <strong>Castleward Tunnel</strong> grace at the entrance to Stormveil. You already have this achievement from your previous save, but on this playthrough you need to beat him to progress. At your level with BHF +9, Margit should go down in 1-2 minutes. Use Bloodhound's Finesse to dodge his delayed attacks and counter.</p>
+</div>
+
+<div class="step" data-id="6" data-tags="">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 6</div>
+  <h3>Clear Stormveil Castle - Full Item Sweep</h3>
+  <p>Stormveil has items that will carry you through the whole game. Work through it room by room with these targets in mind:</p>
+
+  <p><strong>GOLDEN SEEDS:</strong></p>
+  <ul>
+    <li><strong>Main-path seed:</strong> From the <strong>Secluded Cell</strong> grace before Godrick, go down the nearby stairs toward the courtyard. The Golden Seed is by the glowing sapling on the left side of that path.</li>
+    <li><strong>Optional second seed:</strong> Stormveil has a hidden underground Ulcerated Tree Spirit below the castle. Kill it if you find that route; it drops another Golden Seed. Do not waste time searching the ramparts for a second sapling that is not there.</li>
+  </ul>
+
+  <p><strong>STONESWORD KEYS - you'll use these throughout the entire game to open imp-statue barriers:</strong></p>
+  <ul>
+    <li><strong>Stormveil key:</strong> Check the cellar room off the guarded courtyard with the flamethrower soldiers. Loot it while you sweep the courtyard.</li>
+  </ul>
+
+  <p><strong>IRON WHETBLADE - lets you change weapon affinity, important for build flexibility:</strong></p>
+  <ul>
+    <li>From the <strong>Liftside Chamber</strong> grace, head into the main keep interior through the rooms with the sleeping soldiers. You'll pass through a room with weapon racks and armor displays mounted on the walls - the armory. The Iron Whetblade is in a chest in this room. It lets you apply <strong>Heavy</strong> (boosts STR scaling), <strong>Keen</strong> (boosts DEX scaling), or <strong>Quality</strong> (STR+DEX balance) affinity to any regular-upgradeable weapon. Won't work on BHF (it's a Somber weapon) - but invaluable for any backup weapon you pick up.</li>
+  </ul>
+
+  <p><strong>SMITHING STONES:</strong> Loot every corpse and open every chest. Stones [1] and [2] are scattered everywhere in Stormveil - stock them up for upgrading any side weapons you find.</p>
+</div>
+
+<div class="step" data-id="7" data-tags="boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 7 <span class="badge badge-boss">BOSS</span></div>
+  <h3>Defeat Godrick the Grafted</h3>
+  <p>First Shardbearer. Phase 1 is standard - punish his slow combos. Phase 2 he grafts a dragon head onto his arm and gains fire attacks. Roll into him on the fire breath, not away. With BHF +9, the bleed procs will shred him. Pick up <strong>Godrick's Great Rune</strong> and his Remembrance.</p>
+</div>
+
+<div class="step" data-id="8" data-tags="">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 8</div>
+  <h3>Activate Godrick's Great Rune - Also Trade His Remembrance</h3>
+  <p>Teleport to the <strong>Divine Tower of Limgrave</strong> (accessible from the bridge east of Stormveil). Walk across the massive bridge and climb the tower. Activate the Great Rune at the top. When equipped and activated with a Rune Arc, it gives +5 to ALL stats - extremely powerful. Use Rune Arcs for boss fights.</p>
+  <p><strong>Also:</strong> Back at Roundtable Hold, find <strong>Finger Reader Enia</strong> - the old woman sitting against the wall in the back room past the Two Fingers. She trades boss Remembrances for unique weapons. <strong>Trade Godrick's Remembrance</strong> for the <strong>Axe of Godrick</strong> - a respectable STR weapon you can use as a backup. It's not better than BHF for your build but worth having upgraded as a secondary. You can also duplicate Remembrances at Wandering Mausoleums (walking turtles with a bell underneath, visible on the map) to get both items from a single Remembrance.</p>
+</div>
+
+<!-- PART 3: LIURNIA -->
+<div class="phase">
+  <h2>Liurnia of the Lakes</h2>
+  <div class="pdesc">Start critical questlines. Get multiple legendary items. Clear the Academy.</div>
+  <div class="plevel">RECOMMENDED LEVEL: 50-65 &bull; WEAPON: Bloodhound's Fang +9</div>
+</div>
+
+<div class="tip">
+  <h4>Liurnia - Key Pickups While You Explore</h4>
+  <p><strong>Golden Seeds:</strong> Grab the glowing saplings you pass while crossing Liurnia. <strong>Sacred Tears:</strong> Pick up the altar Tear at <strong>Church of Irith</strong> just after Stormveil, and the Tears at <strong>Bellum Church</strong> and <strong>Church of Inhibition</strong> if your route reaches them. <strong>Smithing Stones [2] and [3]:</strong> Start stockpiling these for regular backup weapons. <strong>Larval Tears:</strong> Keep them for respeccing at Rennala after you beat her.</p>
+</div>
+
+<div class="step" data-id="9" data-tags="quest">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 9 <span class="badge badge-quest">QUEST</span></div>
+  <h3>Start Sellen's Questline</h3>
+  <p>Teleport to the <strong>Waypoint Ruins</strong> in Limgrave (east of Agheel Lake). Defeat the Mad Pumpkin Head in the cellar if you have not already, then talk to <strong>Sorceress Sellen</strong> and choose to learn sorceries from her. This opens her shop and starts the thread you need later. <strong>Do not chase the Primeval Sorcerers yet:</strong> the route cannot advance until you get Comet Azur on Mt. Gelmir.</p>
+</div>
+
+<div class="step" data-id="10" data-tags="legendary boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 10 <span class="badge badge-legendary">LEGENDARY</span></div>
+  <h3>Flame of the Fell God - Malefactor's Evergaol</h3>
+  <p>Teleport to central-south Liurnia. Find the <strong>Malefactor's Evergaol</strong> - it's on the raised plateau south of the converted tower, east of the minor erdtree. Enter and defeat <strong>Adan, Thief of Fire</strong>. He drops <strong>Flame of the Fell God</strong> - Legendary Incantation 1 of 7. Simple fight at your level.</p>
+</div>
+
+<div class="step" data-id="11" data-tags="">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 11</div>
+  <h3>Raya Lucaria Academy - Enter &amp; Clear</h3>
+  <p>You already have the Academy Glintstone Key from the video. Teleport to the South Raya Lucaria Gate. Use the key and enter. Work through the academy. Key pickup: <strong>Radagon Icon</strong> talisman - in a chest on the second floor above the Debate Parlor grace (you already have Legendary Talismans achievement, but it's a great talisman to use).</p>
+</div>
+
+<div class="step" data-id="12" data-tags="boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 12 <span class="badge badge-boss">BOSS</span></div>
+  <h3>Defeat Red Wolf of Radagon</h3>
+  <p>Mid-academy boss. Fast and aggressive but low health. Dodge his magic projectiles and punish during his melee combos. BHF L2 is devastating here.</p>
+</div>
+
+<div class="step" data-id="13" data-tags="boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 13 <span class="badge badge-boss">BOSS</span></div>
+  <h3>Defeat Rennala, Queen of the Full Moon</h3>
+  <p>Phase 1: pop the singing students with the golden glow to break Rennala's shield. Hit her when she falls. Repeat 3 times. Phase 2: she fights for real with sorceries. Stay aggressive - she has low poise. Bleed procs end this fast. After beating her, you unlock <strong>respeccing</strong> (costs a Larval Tear). You won't need to respec for this build but it's good to have.</p>
+</div>
+
+<div class="step" data-id="14" data-tags="quest">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 14 <span class="badge badge-quest">QUEST</span></div>
+  <h3>Move On to Carian Manor</h3>
+  <p>Do not return to Sellen here. Rennala does not unlock the Azur or Lusat part of her quest. The next route is Carian Manor and Ranni; Sellen resumes after Comet Azur on Mt. Gelmir.</p>
+</div>
+
+<div class="step" data-id="15" data-tags="legendary">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 15 <span class="badge badge-legendary">LEGENDARY</span></div>
+  <h3>Sword of Night and Flame - Carian Manor</h3>
+  <p>Head to <strong>Carian Manor</strong> in northwest Liurnia. Fight through the hand-infested courtyard. Once inside the manor proper, get on the upper walkway rooftops. Look for a section where you can drop down through a hole in the roof into a locked room below. Open the chest for <strong>Sword of Night and Flame</strong> - Legendary Armament 2 of 9.</p>
+</div>
+
+<div class="step" data-id="16" data-tags="boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 16 <span class="badge badge-boss">BOSS</span></div>
+  <h3>Defeat Royal Knight Loretta</h3>
+  <p>Boss at the end of Carian Manor. Mounted knight with sorcery attacks. Dodge her magic arrows, close the gap, and punish. Easy at your level. Beating her opens access to the Three Sisters area behind the manor.</p>
+</div>
+
+<div class="step" data-id="17" data-tags="quest">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 17 <span class="badge badge-quest">QUEST</span></div>
+  <h3>Begin Ranni's Questline</h3>
+  <p>Enter <strong>Ranni's Rise</strong> (middle tower in the Three Sisters area behind Carian Manor). Talk to Ranni the Witch at the top. Accept her service. Then visit all three of her followers:</p>
+  <ul>
+    <li><strong>Blaidd</strong> - go down below the tower</li>
+    <li><strong>Iji</strong> - war counselor on the road to the manor</li>
+    <li><strong>Seluvis</strong> - in Seluvis's Rise (eastern tower)</li>
+  </ul>
+  <p>Return to Ranni after speaking to all three. She tells you to find a treasure in <strong>Nokron, Eternal City</strong> - which requires defeating Radahn first.</p>
+</div>
+
+<div class="step" data-id="18" data-tags="legendary">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 18 <span class="badge badge-legendary">LEGENDARY</span></div>
+  <h3>Greyoll's Roar - Cathedral of Dragon Communion</h3>
+  <p>Move into Caelid. You killed Greyoll at Fort Faroth during the opening build route, so go to the <strong>Cathedral of Dragon Communion</strong> on Caelid's southern coast. Purchase <strong>Greyoll's Roar</strong> for 3 Dragon Hearts - Legendary Incantation 2 of 7. If it is not in the altar menu, make sure you are at the Caelid Cathedral, not the small Limgrave church.</p>
+</div>
+
+<!-- PART 4: CAELID -->
+<div class="phase">
+  <h2>Caelid &amp; Siofra River</h2>
+  <div class="pdesc">Defeat Radahn, open Nokron, continue Ranni's quest.</div>
+  <div class="plevel">RECOMMENDED LEVEL: 60-75 &bull; WEAPON: Bloodhound's Fang +9 (upgrade to +10 ASAP when you find an Ancient Somber Stone)</div>
+</div>
+
+<div class="step" data-id="19" data-tags="legendary boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 19 <span class="badge badge-legendary">LEGENDARY</span></div>
+  <h3>Redmane Castle - Ruins Greatsword</h3>
+  <p>Go to <strong>Redmane Castle</strong> in southeast Caelid. If the Radahn Festival has NOT triggered, the castle will be full of enemies and a duo boss awaits in the main plaza: <strong>Misbegotten Warrior + Crucible Knight</strong>. Defeat them for the <strong>Ruins Greatsword</strong> - Legendary Armament 3 of 9.</p>
+  <p>If the festival IS already active (the castle is mostly empty and an NPC talks about the festival), beat Radahn first (Step 20), speak to Castellan Jerren in the chapel before Radahn's lift, then reload Redmane Castle. The plaza duo returns after the festival is cleared.</p>
+</div>
+
+<div class="step" data-id="20" data-tags="boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 20 <span class="badge badge-boss">BOSS</span></div>
+  <h3>Defeat Starscourge Radahn</h3>
+  <p>Take the teleporter at Redmane Castle to the battlefield. This is a massive arena fight. Key strategy: summon EVERY NPC sign you see on the battlefield (they respawn), stay on Torrent, charge in for hits and ride away. Radahn hits insanely hard but the summons keep his aggro split. Phase 2 (he crashes from the sky like a meteor) is more of the same but with gravity magic. Bleed from BHF helps enormously. After he dies, a <strong>meteor crashes into Limgrave</strong>, opening Nokron.</p>
+</div>
+
+<div class="tip">
+  <h4>Radahn's Remembrance - Get the Starscourge Greatsword</h4>
+  <p>Go to Roundtable Hold and trade Radahn's Remembrance to <strong>Enia</strong> for the <strong>Starscourge Greatsword</strong> - a colossal sword with strong STR/DEX scaling and a gravity weapon art that pulls nearby enemies in before slamming them. It requires 38 STR / 15 DEX, so you may not be there yet. It uses Somber Smithing Stones. Use BHF for bleed and Starscourge for staggering heavy enemies if you choose to invest in it. Duplicate the Remembrance at a Wandering Mausoleum to also get his bow if you want it.</p>
+</div>
+
+<div class="step" data-id="21" data-tags="legendary boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 21 <span class="badge badge-legendary">LEGENDARY</span></div>
+  <h3>War-Dead Catacombs ? Redmane Knight Ogha</h3>
+  <p><strong>Do this now before you leave the Radahn arena.</strong> From where Radahn died, look along the northern cliffs for a cave entrance - the <strong>War-Dead Catacombs</strong>. Enter and clear it. Defeat the <strong>Putrid Tree Spirit</strong> at the end. It drops <strong>Redmane Knight Ogha</strong> ashes - Legendary Ashen Remains 2 of 6. Don't skip this - it's annoying to come back later.</p>
+</div>
+
+<div class="step" data-id="22" data-tags="level">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 22 <span class="badge badge-level">LEVEL</span></div>
+  <h3>Level Check</h3>
+  <p>You should be around level 65-75 by now. Stat priorities at this point:</p>
+  <div class="stats">
+    <strong>Vigor:</strong> 35-40 (keep pushing to 40)<br>
+    <strong>Dexterity:</strong> 30-35 (your main damage stat)<br>
+    <strong>Strength:</strong> 20-25<br>
+    <strong>Endurance:</strong> 20-22<br>
+    <strong>Faith:</strong> 15 (for buffs, don't go higher yet)<br>
+    <strong>Mind/Arcane:</strong> 10 each, leave them alone
+  </div>
+</div>
+
+<!-- PART 5: NOKRON -->
+<div class="phase">
+  <h2>Nokron, Eternal City</h2>
+  <div class="pdesc">Ranni's quest requires the Fingerslayer Blade from here. Plus a critical legendary spirit ash.</div>
+  <div class="plevel">RECOMMENDED LEVEL: 70-80</div>
+</div>
+
+<div class="step" data-id="23" data-tags="">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 23</div>
+  <h3>Enter Nokron</h3>
+  <p>Teleport to <strong>Fort Haight West</strong> in Limgrave. Head to the massive crater south of Mistwood - this appeared when Radahn died. Drop down the floating rocks to enter Nokron. Grab every grace along the way. Fight through the Mimic Tear boss (easy - it copies your build, just unequip your weapon before the fog gate, walk in, then re-equip to fight a naked clone).</p>
+</div>
+
+<div class="step" data-id="24" data-tags="legendary">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 24 <span class="badge badge-legendary">LEGENDARY</span></div>
+  <h3>Mimic Tear Ashes - Night's Sacred Ground</h3>
+  <p>Continue through Nokron to <strong>Night's Sacred Ground</strong>. On the rooftops, find an <strong>imp statue fog gate</strong> (requires Stonesword Key). Behind it: a chest containing <strong>Mimic Tear Ashes</strong> - Legendary Ashen Remains 3 of 6. This is the best spirit ash in the game. Level it to +10 when you can.</p>
+</div>
+
+<div class="step" data-id="25" data-tags="quest">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 25 <span class="badge badge-quest">QUEST</span></div>
+  <h3>Fingerslayer Blade ? Return to Ranni</h3>
+  <p>Below the giant throne in Night's Sacred Ground, open the chest for the <strong>Fingerslayer Blade</strong>. Teleport back to <strong>Ranni's Rise</strong> and give it to her. She gives you the <strong>Carian Inverted Statue</strong> and disappears. Her doll (Miniature Ranni) is now in the coffin at Ainsel River Main - but we'll get to that later.</p>
+</div>
+
+<!-- PART 6: ALTUS -->
+<div class="phase">
+  <h2>Altus Plateau &amp; Mt. Gelmir</h2>
+  <div class="pdesc">Midgame. Multiple legendary items, key bosses, and the Inverted Study Hall for Ranni's quest.</div>
+  <div class="plevel">RECOMMENDED LEVEL: 75-90 &bull; WEAPON: Bloodhound's Fang +9 (or +10 if you find Ancient Somber Stone)</div>
+</div>
+
+<div class="step" data-id="26" data-tags="quest">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 26 <span class="badge badge-quest">QUEST</span></div>
+  <h3>Inverted Carian Study Hall ? Cursemark of Death</h3>
+  <p>Teleport to the <strong>Carian Study Hall</strong> in eastern Liurnia (south of the academy). Place the <strong>Carian Inverted Statue</strong> on the altar at the entrance. The entire tower inverts. Climb down (which is now up) through the inverted layout. Cross the bridge to the <strong>Divine Tower of Liurnia</strong>. At the top, pick up the <strong>Cursemark of Death</strong>. You'll need this for a later step in Ranni's quest and for Fia's quest (which gets you a legendary incantation).</p>
+</div>
+
+<div class="step" data-id="27" data-tags="">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 27</div>
+  <h3>Reach the Altus Plateau</h3>
+  <p>You already have the Dectus Medallion halves from the video (one from Fort Haight, one from Fort Faroth). Use the <strong>Grand Lift of Dectus</strong> to reach the Altus Plateau. Alternatively, go through the Ruin-Strewn Precipice cave in northern Liurnia and defeat Magma Wyrm Makar (also an achievement boss). Either way works.</p>
+</div>
+
+<div class="step" data-id="28" data-tags="boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 28 <span class="badge badge-boss">BOSS</span></div>
+  <h3>Defeat Magma Wyrm Makar (if using the cave path)</h3>
+  <p>If you went through the Ruin-Strewn Precipice, you fight Magma Wyrm Makar at the top. He's a big lava-spitting lizard. Stay at his side, dodge the charge attacks, and bleed him down. Achievement boss. <strong>He drops the Magma Wyrm's Scalesword</strong> - a curved greatsword with STR/DEX scaling and built-in fire damage. It uses Somber Smithing Stones.</p>
+</div>
+
+<div class="step" data-id="29" data-tags="legendary boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 29 <span class="badge badge-legendary">LEGENDARY</span></div>
+  <h3>Marais Executioner's Sword - The Shaded Castle</h3>
+  <p>Head to the northern ravine of the Altus Plateau. Find <strong>The Shaded Castle</strong> (approach through the valley from near Erdtree-Gazing Hill grace). Fight through the poison-filled castle. At the top, defeat <strong>Elemer of the Briar</strong> - he telekinetically swings his sword from across the room. Stay close and dodge sideways. He drops <strong>Marais Executioner's Sword</strong> - Legendary Armament 4 of 9. Defeating him is also an achievement.</p>
+</div>
+
+<div class="step" data-id="30" data-tags="legendary">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 30 <span class="badge badge-legendary">LEGENDARY</span></div>
+  <h3>Comet Azur, Sellen, and Stars of Ruin</h3>
+  <p>Head west to Mt. Gelmir. Work your way to the cliffs beyond Hermit Village and find <strong>Primeval Sorcerer Azur</strong>. Interact with him to get <strong>Comet Azur</strong> - Legendary Sorcery/Incantation 3 of 7.</p>
+  <p>Return to <strong>Sellen</strong> at Waypoint Ruins. Show her Azur's sorcery, hear her story, agree to help, and take the <strong>Sellian Sealbreaker</strong>. Then go to <strong>Sellia Hideaway</strong> north of the Church of the Plague in Caelid. Use the Sealbreaker on Lusat's sealed chamber and interact with <strong>Master Lusat</strong> for <strong>Stars of Ruin</strong> - Legendary Sorcery/Incantation 4 of 7.</p>
+</div>
+
+<div class="step" data-id="31" data-tags="boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 31 <span class="badge badge-boss">BOSS</span></div>
+  <h3>Volcano Manor ? Defeat Rykard, Lord of Blasphemy</h3>
+  <p>Enter Volcano Manor (multiple paths - teleporter via Abductor Virgin at the bottom of Raya Lucaria, or walk through Mt. Gelmir). Do the assassination contracts on the bulletin board if you want - these advance Bernahl's quest (useful for getting Devourer's Scepter later via invasion in Farum Azula). When ready, enter the boss fight. <strong>Pick up the Serpent-Hunter spear</strong> at the entrance to the arena - this is the intended weapon for the fight. Use its weapon art to destroy Rykard. Achievement boss.</p>
+</div>
+
+<div class="step" data-id="32" data-tags="legendary">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 32 <span class="badge badge-legendary">LEGENDARY</span></div>
+  <h3>Sainted Hero's Grave ? Ancient Dragon Knight Kristoff</h3>
+  <p>Travel west of Leyndell to find the <strong>Sainted Hero's Grave</strong> near the Rampartside Path grace. Bring 2 Stonesword Keys. The dungeon uses shadow enemies that must be drawn into light before they can be damaged. Defeat the <strong>Ancient Hero of Zamor</strong> at the end; that boss drops <strong>Ancient Dragon Knight Kristoff</strong> - Legendary Ashen Remains 4 of 6.</p>
+</div>
+
+<div class="tip">
+  <h4>Altus Plateau - Golden Seeds and Sacred Tears to Grab</h4>
+  <p><strong>Golden Seed:</strong> Near the <strong>Erdtree-Gazing Hill</strong> grace on the Altus Plateau, look for a small glowing Erdtree sapling on the hillside - grab the seed at its base. Several more are scattered across Altus and Mt. Gelmir near minor Erdtrees. Always stop for them. <strong>Sacred Tear:</strong> Inside the <strong>Stormcaller Church</strong> (the church northeast of the Altus Plateau lift, near the Perfumer's Grotto) - Sacred Tear is on the altar. <strong>Stonesword Keys:</strong> You'll need 2 for the Sainted Hero's Grave dungeon coming up in Step 32. Make sure you've been stocking them.</p>
+</div>
+
+<!-- PART 7: LEYNDELL -->
+<div class="phase">
+  <h2>Leyndell, Royal Capital</h2>
+  <div class="pdesc">The capital. You MUST get the Bolt of Gransax here. This is the most critical section of the entire guide.</div>
+  <div class="plevel">RECOMMENDED LEVEL: 85-100 &bull; WEAPON: Bloodhound's Fang +9/+10</div>
+</div>
+
+<div class="warn">
+  <h4>? The Single Most Important Warning in This Guide</h4>
+  <p>The <strong>Bolt of Gransax</strong> must be picked up in this section. After you eventually defeat Maliketh (many steps from now), Leyndell transforms permanently into the Ashen Capital and the Bolt vanishes forever. If you miss it, you cannot get Legendary Armaments on this playthrough. Do NOT leave Leyndell without it.</p>
+</div>
+
+<div class="step" data-id="33" data-tags="">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 33</div>
+  <h3>Enter Leyndell &amp; Work Through the Capital</h3>
+  <p>You need 2 Great Runes to enter Leyndell. You have Godrick's and Rennala's (or Radahn's). Enter via the main gate after the Draconic Tree Sentinel boss on the road. Work through the capital - it's massive. Follow the main path upward toward the Erdtree.</p>
+</div>
+
+<div class="step" data-id="34" data-tags="boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 34 <span class="badge badge-boss">BOSS</span></div>
+  <h3>Defeat Godfrey, First Elden Lord (Golden Shade)</h3>
+  <p>The golden phantom version. He fights with a big axe - dodge his stomps and punish during recovery. This unlocks the <strong>Erdtree Sanctuary</strong> grace, which you need for the Bolt.</p>
+</div>
+
+<div class="step" data-id="35" data-tags="legendary">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 35 <span class="badge badge-legendary">LEGENDARY</span></div>
+  <h3>Bolt of Gransax - GET THIS NOW</h3>
+  <p>From the <strong>Erdtree Sanctuary</strong> grace:</p>
+  <ul>
+    <li>Walk out the western door</li>
+    <li>Take the elevator down</li>
+    <li>Go down the staircase to the walkway (past 2 Perfumers and a Crucible Knight)</li>
+    <li>You'll see the <strong>massive spear lodged into the building</strong></li>
+    <li>Jump down onto the spear</li>
+    <li>Walk carefully up the spear toward the handle end</li>
+    <li>Pick up the <strong>Bolt of Gransax</strong> - Legendary Armament 5 of 9</li>
+  </ul>
+  <p>If the collision is janky and you fall off, teleport back to Erdtree Sanctuary and try again. This weapon is now safe in your inventory.</p>
+</div>
+
+<div class="step" data-id="36" data-tags="boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 36 <span class="badge badge-boss">BOSS</span></div>
+  <h3>Defeat Morgott, the Omen King</h3>
+  <p>The main boss of Leyndell. He's fast with a holy sword and cane. Phase 2 he adds golden rain attacks. Roll into him, not away. Bleed him down with BHF. After Morgott, you gain access to the <strong>Mountaintops of the Giants</strong> via the Forbidden Lands.</p>
+  <p><strong>Trade his Remembrance</strong> at Roundtable Hold for <strong>Morgott's Cursed Sword</strong> - a curved greatsword with DEX/Arcane scaling that builds bleed and has a strong weapon art. Your ARC is only 10 so its bleed won't be as strong as BHF, but the moveset is excellent and it's a great off-hand option. If your ARC is still at base, skip this one - the Omen Bairn consumable you can buy is the other option from his Remembrance and not worth it.</p>
+</div>
+
+<div class="step" data-id="37" data-tags="boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 37 <span class="badge badge-boss">BOSS</span></div>
+  <h3>Subterranean Shunning-Grounds ? Defeat Mohg, the Omen</h3>
+  <p>Before leaving Leyndell, head down into the <strong>sewers</strong> (Subterranean Shunning-Grounds - entrance is a well in the lower capital near the Avenue Balcony grace). Navigate the pipe maze all the way down. At the bottom, defeat <strong>Mohg, the Omen</strong> - the sewer version of Mohg. This fight has no Lord of Blood Bloodboon Ritual, so save the Purifying Crystal Tear for Mohg at Mohgwyn Palace. Achievement boss.</p>
+</div>
+
+<div class="step" data-id="38" data-tags="level">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 38 <span class="badge badge-level">LEVEL</span></div>
+  <h3>Mid-Game Level Check</h3>
+  <div class="stats">
+    <strong>Vigor:</strong> 40+ (hard minimum - you'll get one-shot in late game without it)<br>
+    <strong>Dexterity:</strong> 40-50<br>
+    <strong>Strength:</strong> 25-30<br>
+    <strong>Endurance:</strong> 22-25<br>
+    Target: pushing toward level 100
+  </div>
+</div>
+
+<!-- PART 8: RANNI COMPLETION -->
+<div class="phase">
+  <h2>Underground - Complete Ranni's Questline</h2>
+  <div class="pdesc">Ainsel River ? Lake of Rot ? Astel ? Moonlight Altar. This finishes Ranni's quest and nets you 2 more legendary items.</div>
+  <div class="plevel">RECOMMENDED LEVEL: 90-100</div>
+</div>
+
+<div class="step" data-id="39" data-tags="quest">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 39 <span class="badge badge-quest">QUEST</span></div>
+  <h3>Ainsel River Main - Miniature Ranni</h3>
+  <p>Teleport to <strong>Renna's Rise</strong> (northwest tower in Three Sisters - it was locked before, now it's open after giving Ranni the Fingerslayer Blade). Use the teleporter inside to reach <strong>Ainsel River Main</strong>. At the first grace, pick up the <strong>Miniature Ranni</strong> doll from the coffin. Rest at the grace and select "Talk to Miniature Ranni" - keep talking to her (she ignores you several times) until she finally responds and tells you to kill the <strong>Baleful Shadow</strong>.</p>
+</div>
+
+<div class="step" data-id="40" data-tags="quest boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 40 <span class="badge badge-quest">QUEST</span></div>
+  <h3>Defeat the Baleful Shadow ? Discarded Palace Key</h3>
+  <p>Progress through Ainsel River Main into <strong>Nokstella, Eternal City</strong>. Continue south until you encounter the <strong>Baleful Shadow</strong> (looks like Blaidd but hostile). Defeat it. It drops the <strong>Discarded Palace Key</strong>.</p>
+</div>
+
+<div class="step" data-id="41" data-tags="quest">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 41 <span class="badge badge-quest">QUEST</span></div>
+  <h3>Get the Dark Moon Ring</h3>
+  <p>Teleport to <strong>Raya Lucaria Grand Library</strong> (Rennala's room). Use the Discarded Palace Key on the locked chest behind Rennala. Get the <strong>Dark Moon Ring</strong>. You'll give this to Ranni at the end of her quest.</p>
+</div>
+
+<div class="step" data-id="42" data-tags="">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 42</div>
+  <h3>Lake of Rot ? Grand Cloister</h3>
+  <p>Go back to where you killed the Baleful Shadow and continue south into the <strong>Lake of Rot</strong>. This area inflicts Scarlet Rot on you as you walk through the liquid. Activate the flame pillars scattered across the lake to create safe platforms. Use Preserving Boluses or the Flame Cleanse Me incantation to cure rot. Work your way south to the <strong>Grand Cloister</strong>. At the end, find the coffin at the waterfall edge and ride it down.</p>
+</div>
+
+<div class="step" data-id="43" data-tags="boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 43 <span class="badge badge-boss">BOSS</span></div>
+  <h3>Defeat Astel, Naturalborn of the Void</h3>
+  <p>A cosmic horror boss with grab attacks and teleportation. Stay at mid-range, dodge the grab (instant kill if it connects when health isn't high), and punish his head slams. When he teleports, sprint away from where you are - he'll land on your old position. After Astel, a path opens to the <strong>Moonlight Altar</strong> plateau.</p>
+</div>
+
+<div class="step" data-id="44" data-tags="legendary quest">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 44 <span class="badge badge-legendary">LEGENDARY</span></div>
+  <h3>Moonlight Altar Legendaries - Complete Ranni's Quest</h3>
+  <p>Take the lift up to the <strong>Moonlight Altar</strong> plateau. First visit <strong>Chelona's Rise</strong> on the southwest side of the plateau, examine the imp book, and solve the three great wise beasts puzzle. The chest at the top holds <strong>Ranni's Dark Moon</strong> - Legendary Sorcery/Incantation 5 of 7.</p>
+  <p>Then head to the <strong>Cathedral of Manus Celes</strong>. Go through the hole in the cathedral floor, find Ranni, and give her the <strong>Dark Moon Ring</strong>. After the cutscene, pick up the <strong>Dark Moon Greatsword</strong> - Legendary Armament 6 of 9. Ranni's questline is complete and her summon sign can appear at the final boss for the Age of the Stars ending.</p>
+</div>
+
+<div class="step" data-id="45" data-tags="legendary boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 45 <span class="badge badge-legendary">LEGENDARY</span></div>
+  <h3>Black Knife Tiche - Ringleader's Evergaol</h3>
+  <p>While still on the Moonlight Altar plateau, head southwest to the <strong>Ringleader's Evergaol</strong>. Enter and fight <strong>Alecto, Black Knife Ringleader</strong>. She's fast, aggressive, has a health drain attack. Use jumping R2s and Bloodhound's Finesse. Be patient - she staggers after enough hits. She drops <strong>Black Knife Tiche</strong> - Legendary Ashen Remains 5 of 6. One of the best ashes in the game alongside Mimic Tear.</p>
+</div>
+
+<!-- PART 9: DEEPROOT -->
+<div class="phase">
+  <h2>Deeproot Depths &amp; Siofra Aqueduct</h2>
+  <div class="pdesc">One more legendary incantation and an achievement boss.</div>
+  <div class="plevel">RECOMMENDED LEVEL: 95-105</div>
+</div>
+
+<div class="step" data-id="46" data-tags="boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 46 <span class="badge badge-boss">BOSS</span></div>
+  <h3>Defeat Valiant Gargoyles - Siofra Aqueduct</h3>
+  <p>Enter <strong>Nokron</strong> and progress south into the <strong>Siofra Aqueduct</strong>. At the end, fight the <strong>Valiant Gargoyle</strong> duo - two gargoyles with poison breath. Kill the first one quickly before the second fully activates. Achievement boss. After the fight, ride the coffin behind the waterfall to reach <strong>Deeproot Depths</strong>.</p>
+</div>
+
+<div class="step" data-id="47" data-tags="legendary">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 47 <span class="badge badge-legendary">LEGENDARY</span></div>
+  <h3>Elden Stars - Deeproot Depths</h3>
+  <p>In Deeproot Depths, make your way to the <strong>Great Waterfall Crest</strong> grace. Nearby, find a cave entrance full of ants (it's along the cliff wall near the waterfall). At the end of the short ant cave tunnel, on a corpse: <strong>Elden Stars</strong> - Legendary Sorcery/Incantation 6 of 7.</p>
+</div>
+
+<div class="step" data-id="48" data-tags="boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 48 <span class="badge badge-boss">BOSS</span></div>
+  <h3>Lichdragon Fortissax (Required Achievement)</h3>
+  <p>Fortissax is not optional for the achievement route. If Fia is still at Roundtable Hold, hug her after the Radahn Festival has started, take her <strong>Weathered Dagger</strong>, give it to <strong>D</strong>, reload Roundtable Hold, and exhaust Fia's dialogue in the newly opened room over D's body.</p>
+  <p>In Deeproot Depths, defeat <strong>Fia's Champions</strong> at the Prince of Death's Throne and rest at the grace. Talk to <strong>Fia</strong>, give her the <strong>Cursemark of Death</strong> from Step 26, exhaust her dialogue, and reload until you can interact with her sleeping body to enter the <strong>Deathbed Dream</strong>. Defeat <strong>Lichdragon Fortissax</strong> for the achievement.</p>
+</div>
+
+<!-- PART 10: MOHGWYN -->
+<div class="phase">
+  <h2>Mohgwyn Palace &amp; Ancestor Spirits</h2>
+  <div class="pdesc">Achievement bosses you may not have cleared yet on this character.</div>
+  <div class="plevel">RECOMMENDED LEVEL: 100-110</div>
+</div>
+
+<div class="step" data-id="49" data-tags="boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 49 <span class="badge badge-boss">BOSS</span></div>
+  <h3>Defeat Mohg, Lord of Blood When Mohgwyn Is Open</h3>
+  <p>If you already finished Varr-'s route and have the <strong>Pureblood Knight's Medal</strong>, use it now. Otherwise leave this step unchecked until Step 56 opens the <strong>Consecrated Snowfield</strong>; the normal Mohgwyn Palace waygate is on that snowfield's western edge. At Mohgwyn Palace, navigate to the boss arena and use the <strong>Purifying Crystal Tear</strong> in your Physick for Mohg's Bloodboon Ritual. Mohg is an achievement boss and Shardbearer.</p>
+</div>
+
+<div class="step" data-id="50" data-tags="boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 50 <span class="badge badge-boss">BOSS</span></div>
+  <h3>Ancestor Spirit &amp; Regal Ancestor Spirit</h3>
+  <p>Two achievement bosses in the underground. In <strong>Siofra River</strong>, light all 8 flame pillars scattered around the zone to unlock the <strong>Ancestor Spirit</strong> boss (interact with the deer carcass at Hallowhorn Grounds). In <strong>Nokron/Ancestral Woods</strong>, light 6 flame pillars to unlock the <strong>Regal Ancestor Spirit</strong>. Both are graceful, easy fights - just dodge and hit.</p>
+</div>
+
+<!-- PART 11: MOUNTAINTOPS -->
+<div class="phase">
+  <h2>Mountaintops of the Giants</h2>
+  <div class="pdesc">Late game. Multiple legendary items concentrated here. Commander Niall, Castle Sol, Fire Giant.</div>
+  <div class="plevel">RECOMMENDED LEVEL: 100-120 &bull; WEAPON: Bloodhound's Fang +10</div>
+</div>
+
+<div class="step" data-id="51" data-tags="boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 51 <span class="badge badge-boss">BOSS</span></div>
+  <h3>Castle Sol ? Defeat Commander Niall</h3>
+  <p>Head to <strong>Castle Sol</strong> in the northeast Mountaintops. Fight through the castle. Commander Niall summons two Banished Knights and has lightning kick attacks. Kill the dual-wielding knight first (the shield knight is passive). Then focus Niall. Achievement boss. After him, take the lift beyond the arena and loot the <strong>Haligtree Secret Medallion (Left)</strong> at the top of the tower.</p>
+</div>
+
+<div class="step" data-id="52" data-tags="legendary">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 52 <span class="badge badge-legendary">LEGENDARY</span></div>
+  <h3>Eclipse Shotel - Castle Sol Church</h3>
+  <p>While in Castle Sol, find the <strong>Church of the Eclipse</strong> in the southeast lower area of the castle. The <strong>Eclipse Shotel</strong> is on the altar - Legendary Armament 7 of 9. Hard to miss if you explore the castle, but specifically look for the church room with the altar.</p>
+</div>
+
+<div class="step" data-id="53" data-tags="legendary">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 53 <span class="badge badge-legendary">LEGENDARY</span></div>
+  <h3>Founding Rain of Stars - Heretical Rise</h3>
+  <p>On the eastern side of the Mountaintops, find <strong>Heretical Rise</strong> tower. It's across a broken bridge - the trick is there's an <strong>invisible bridge</strong> connecting the broken span. Walk off the edge where the bridge appears broken and you'll land on the invisible walkway. Cross to the tower, climb to the top, and open the chest: <strong>Founding Rain of Stars</strong> - Legendary Sorcery/Incantation 7 of 7.</p>
+</div>
+
+<div class="step" data-id="54" data-tags="boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 54 <span class="badge badge-boss">BOSS</span></div>
+  <h3>Defeat the Fire Giant</h3>
+  <p>Mandatory story boss. Massive. Phase 1: attack his ankles (the one with the brace is his weak spot). Phase 2: he rips his own leg off and gains fire attacks. Stay under/behind him. On Torrent, ride in, hit, ride out. Bleed procs make this fight manageable. After the Fire Giant, you'll access the <strong>Forge of the Giants</strong>.</p>
+</div>
+
+<div class="warn">
+  <h4>? Before You Burn the Erdtree</h4>
+  <p>After the Fire Giant, you'll be asked to commit to burning the Erdtree. This is NOT the point of no return for Leyndell (that's Maliketh). But make sure you're done with everything in the zones you've cleared so far. Interacting with the forge advances the story.</p>
+</div>
+
+<!-- PART 12: HALIGTREE -->
+<div class="phase">
+  <h2>Consecrated Snowfield &amp; Miquella's Haligtree</h2>
+  <div class="pdesc">Secret endgame area. Get the right Medallion half, use it at the lift, reach Malenia.</div>
+  <div class="plevel">RECOMMENDED LEVEL: 120-140</div>
+</div>
+
+<div class="step" data-id="55" data-tags="">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 55</div>
+  <h3>Get the Right Half of the Haligtree Medallion</h3>
+  <p>If you don't have it already: go to the <strong>Village of the Albinaurics</strong> in southwest Liurnia (below the cliffs). Near the Village of the Albinaurics grace, find a large pot/jar NPC rolled against the cliff wall. Hit it. <strong>Albus</strong> appears and gives you the <strong>right half of the Haligtree Secret Medallion</strong>.</p>
+</div>
+
+<div class="step" data-id="56" data-tags="">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 56</div>
+  <h3>Use the Secret Medallion at the Grand Lift of Rold</h3>
+  <p>At the Grand Lift of Rold (you passed it on the way to the Mountaintops), instead of using the normal medallion, switch to "Hoist Secret Medallion." This takes you to the <strong>Consecrated Snowfield</strong> instead of the Mountaintops.</p>
+</div>
+
+<div class="step" data-id="57" data-tags="legendary boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 57 <span class="badge badge-legendary">LEGENDARY</span></div>
+  <h3>Golden Order Greatsword - Cave of the Forlorn</h3>
+  <p>In the Consecrated Snowfield, find the <strong>Cave of the Forlorn</strong> (western side, along the cliffs - look for a cave entrance near the frozen river). Clear the dungeon. At the end, defeat the <strong>Misbegotten Crusader</strong>. He drops the <strong>Golden Order Greatsword</strong> - Legendary Armament 8 of 9.</p>
+</div>
+
+<div class="step" data-id="58" data-tags="">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 58</div>
+  <h3>Ordina Liturgical Town ? Unlock Haligtree</h3>
+  <p>In the far north of the Consecrated Snowfield, find <strong>Ordina, Liturgical Town</strong>. Enter the Evergaol puzzle (interact with the statue). Inside the Evergaol, light all 4 candles on the rooftops while avoiding invisible assassin enemies. When done, the teleporter at the top of the town activates, sending you to <strong>Miquella's Haligtree</strong>.</p>
+</div>
+
+<div class="step" data-id="59" data-tags="boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 59 <span class="badge badge-boss">BOSS</span></div>
+  <h3>Defeat Loretta, Knight of the Haligtree</h3>
+  <p>At the end of the Haligtree canopy section, fight <strong>Loretta, Knight of the Haligtree</strong> - mounted knight with sorcery. Tougher version of the Carian Manor fight. Achievement boss. After her, you enter <strong>Elphael, Brace of the Haligtree</strong>.</p>
+</div>
+
+<div class="step" data-id="60" data-tags="legendary">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 60 <span class="badge badge-legendary">LEGENDARY</span></div>
+  <h3>Cleanrot Knight Finlay - Elphael</h3>
+  <p>In Elphael, past the <strong>Prayer Room</strong> grace, head down through the rot-infested area. Look for a chest guarded by a Cleanrot Knight on a lower balcony level (drop down from the main walkway). Open it for <strong>Cleanrot Knight Finlay</strong> ashes - Legendary Ashen Remains 6 of 6. <strong>This completes Legendary Ashen Remains - the achievement should pop.</strong></p>
+</div>
+
+<div class="step" data-id="61" data-tags="boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 61 <span class="badge badge-boss">BOSS</span></div>
+  <h3>Defeat Malenia, Blade of Miquella</h3>
+  <p>The hardest boss in the game. Two phases. Key tips for your build:</p>
+  <ul>
+    <li>Use <strong>Mimic Tear +10</strong> - it copies your BHF and bleeds her, splitting aggro</li>
+    <li><strong>Waterfowl Dance</strong> (her signature attack): when she leaps into the air, sprint AWAY immediately for the first flurry, then dodge into her for the second and third</li>
+    <li>She heals on every hit - even blocked hits. So dodge, don't block</li>
+    <li>Bleed procs stagger her and chunk massive damage</li>
+    <li>Phase 2 (Goddess of Rot): she opens with a dive bomb flower attack - sprint away and wait for the rot to dissipate, then re-engage</li>
+    <li>Be patient. This may take multiple attempts even with Mimic Tear. That's normal.</li>
+  </ul>
+  <p>Achievement boss and Shardbearer. After Malenia, you've cleared the hardest content in the base game.</p>
+</div>
+
+<!-- PART 13: FARUM AZULA -->
+<div class="phase">
+  <h2>Crumbling Farum Azula</h2>
+  <div class="pdesc">Endgame. Last legendary weapon. Maliketh permanently changes Leyndell after this.</div>
+  <div class="plevel">RECOMMENDED LEVEL: 120-140</div>
+</div>
+
+<div class="step" data-id="62" data-tags="">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 62</div>
+  <h3>Burn the Erdtree &amp; Enter Farum Azula</h3>
+  <p>If you haven't yet, go to the Forge of the Giants after the Fire Giant and commit the cardinal sin. You'll be transported to <strong>Crumbling Farum Azula</strong> after a cutscene.</p>
+</div>
+
+<div class="step" data-id="63" data-tags="boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 63 <span class="badge badge-boss">BOSS</span></div>
+  <h3>Defeat Dragonlord Placidusax (Required Achievement)</h3>
+  <p>Before fighting Maliketh, go to the <strong>Beside the Great Bridge</strong> grace. Take the elevator down, then head to the floating platform area where you see the giant tornado. Lie down on the edge of the floating stone platform to teleport to Placidusax's arena. He's a massive two-headed dragon with lightning and teleportation. Dodge the claw swipes, punish the head slams. Achievement boss.</p>
+</div>
+
+<div class="step" data-id="64" data-tags="legendary boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 64 <span class="badge badge-legendary">LEGENDARY</span></div>
+  <h3>Devourer's Scepter - Invader Bernahl</h3>
+  <p>From the <strong>Beside the Great Bridge</strong> grace, cross the Great Bridge heading AWAY from the Maliketh boss arena (go south across the bridge). You'll be invaded by <strong>Recusant Bernahl</strong>. Defeat him. He drops <strong>Devourer's Scepter</strong> - Legendary Armament 9 of 9. <strong>This completes Legendary Armaments - the achievement should pop.</strong></p>
+  <p><em>If Bernahl doesn't invade: you needed to have completed at least one Volcano Manor contract. If you didn't, you can kill him at the Warmaster's Shack in Limgrave instead (if he's still there).</em></p>
+</div>
+
+<div class="step" data-id="65" data-tags="boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 65 <span class="badge badge-boss">BOSS</span></div>
+  <h3>Defeat Godskin Duo</h3>
+  <p>A Godskin Noble and Apostle fight together. They share a health pool. Use <strong>Sleep Pots</strong> (you crafted these during the video guide) to put one to sleep while you fight the other. This makes the fight enormously easier. Achievement boss.</p>
+</div>
+
+<div class="step" data-id="66" data-tags="boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 66 <span class="badge badge-boss">BOSS</span></div>
+  <h3>Defeat Maliketh, the Black Blade</h3>
+  <p>Phase 1: Beast Clergyman - dodge his beast incantations, punish during recovery. Phase 2: Maliketh - extremely fast with a black blade that reduces max HP. Stay aggressive and use your BHF L2 for the i-frames. Use the <strong>Blasphemous Claw</strong> item to parry his black blade attacks if you have it (dropped by invader Bernahl in Farum Azula). After Maliketh dies, <strong>Leyndell becomes the Ashen Capital permanently</strong>. Achievement boss.</p>
+</div>
+
+<!-- PART 14: LEGENDARY SORCERIES CLEANUP -->
+<div class="phase">
+  <h2>Legendary Sorceries Cleanup</h2>
+  <div class="pdesc">Before the final boss, make sure you have all 7 legendary spells. You should have 4 by now. Time to get the last 3.</div>
+</div>
+
+<div class="tip">
+  <h4>What You Should Have So Far</h4>
+  <p>1. Flame of the Fell God (Step 10) ? 2. Greyoll's Roar (Step 18) ? 3. Comet Azur (Step 30) ? 4. Stars of Ruin (Step 30) ? 5. Ranni's Dark Moon (Step 44) ? 6. Elden Stars (Step 47) ? 7. Founding Rain of Stars (Step 53) ?</p>
+  <p>If you followed every step, you have all 7 and <strong>Legendary Sorceries &amp; Incantations should have already popped</strong>. If not, check which one you're missing against the list above and go grab it.</p>
+</div>
+
+<!-- PART 15: ENDGAME -->
+<div class="phase">
+  <h2>Leyndell, Ashen Capital ? Final Boss ? Age of the Stars</h2>
+  <div class="pdesc">The end of Run 1. Three boss fights and your ending.</div>
+  <div class="plevel">RECOMMENDED LEVEL: 130-150</div>
+</div>
+
+<div class="step" data-id="67" data-tags="level">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 67 <span class="badge badge-level">LEVEL</span></div>
+  <h3>Final Level Check</h3>
+  <div class="stats">
+    <strong>Vigor:</strong> 55-60 (you want ~1800+ HP for the final fights)<br>
+    <strong>Dexterity:</strong> 60-80 (primary damage stat, as high as possible)<br>
+    <strong>Strength:</strong> 30-40<br>
+    <strong>Endurance:</strong> 25-30<br>
+    <strong>Weapon:</strong> Bloodhound's Fang +10<br>
+    <strong>Spirit Ash:</strong> Mimic Tear +10 or Black Knife Tiche +10
+  </div>
+  <p>If you need runes, the Mohgwyn Palace bird farm (shoot the bird at the Palace Approach Ledge-Road grace - it runs off the cliff and you get ~11,000 runes, repeat) is the fastest farm in the game.</p>
+</div>
+
+<div class="step" data-id="68" data-tags="boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 68 <span class="badge badge-boss">BOSS</span></div>
+  <h3>Defeat Godfrey / Hoarah Loux, Warrior</h3>
+  <p>In the Ashen Capital throne room. Phase 1: Godfrey - big axe attacks with ground stomps. Phase 2: he throws away his axe and becomes <strong>Hoarah Loux</strong> - a grappler. He grabs, suplexes, and pile-drives you. Dodge sideways on his grabs, never backward. Punish between combos. Achievement boss.</p>
+</div>
+
+<div class="step" data-id="69" data-tags="boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 69 <span class="badge badge-boss">BOSS</span></div>
+  <h3>Defeat Radagon of the Elden Ring &amp; Elden Beast</h3>
+  <p>Double boss gauntlet - no grace between them.</p>
+  <ul>
+    <li><strong>Radagon</strong>: hammer attacks with holy damage. Weak to fire. His attacks have weird delays - learn the timing. BHF L2 is great for punishing.</li>
+    <li><strong>Elden Beast</strong>: cosmic whale-dragon. Runs away constantly. Sprint toward it, hit it, it runs, chase again. Dodge the Elden Stars (homing gold projectiles) by running perpendicular. Dodge the grab. Bleed works poorly on it - raw damage is key. Mimic Tear helps enormously.</li>
+  </ul>
+</div>
+
+<div class="warn">
+  <h4>Ending Achievement Check</h4>
+  <p>The achievement set has three ending achievements: <strong>Elden Lord</strong>, <strong>Age of the Stars</strong>, and <strong>Lord of Frenzied Flame</strong>. This run claims Age of the Stars and NG+ below claims Frenzied Flame. If <strong>Elden Lord</strong> is still locked, either back up your game save here, choose an Elden Lord ending, restore the save, and then choose Ranni's sign, or plan a third final-boss run for Elden Lord.</p>
+</div>
+
+<div class="step" data-id="70" data-tags="quest">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">Step 70 <span class="badge badge-quest">QUEST</span></div>
+  <h3>Choose the Age of the Stars Ending</h3>
+  <p>After the Elden Beast dies, you're in the final room with Marika's remains. <strong>Do NOT touch the Elden Ring.</strong> Instead, look for <strong>Ranni's blue summon sign</strong> on the ground near the Fractured Marika statue. It will be there because you completed her entire questline. Interact with it. The <strong>Age of the Stars</strong> cutscene plays. Achievement unlocked.</p>
+</div>
+
+<div class="tip">
+  <h4>Achievement Count After Run 1</h4>
+  <p>At this point you should have: Legendary Armaments ?, Legendary Ashen Remains ?, Legendary Sorceries &amp; Incantations ?, and Age of the Stars ?. If Elden Lord was already unlocked or you used the ending-save checkpoint above, the remaining ending achievement is Lord of Frenzied Flame. Otherwise Elden Lord still needs its own ending before 100% can pop.</p>
+</div>
+
+<hr class="div">
+
+<!-- RUN 2: NG+ -->
+<div class="phase">
+  <h2>Run 2 - NG+ Speed Run: Lord of Frenzied Flame</h2>
+  <div class="pdesc">Start NG+. You keep all levels, weapons, and upgrades. This is a 3-5 hour sprint to the last ending.</div>
+  <div class="plevel">YOUR LEVEL: 130-150 &bull; WEAPON: Bloodhound's Fang +10 &bull; Everything is easy.</div>
+</div>
+
+<div class="step" data-id="ng1" data-tags="">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">NG+ Step 1</div>
+  <h3>Start New Game Plus</h3>
+  <p>At the Roundtable Hold (after the credits), interact with the grace in the center of the main table room to begin NG+. The world resets. You keep your levels, weapons, armor, most key items. You lose Great Runes, keys, and quest items.</p>
+</div>
+
+<div class="step" data-id="ng2" data-tags="">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">NG+ Step 2</div>
+  <h3>Speed to Leyndell</h3>
+  <p>You need 2 Great Runes to enter Leyndell. Fastest path:</p>
+  <ul>
+    <li>Rush Stormveil ? kill Godrick (you'll destroy him at your level)</li>
+    <li>Rush Academy ? kill Rennala (same)</li>
+    <li>That's 2 Great Runes. Head to Altus Plateau and enter Leyndell.</li>
+  </ul>
+</div>
+
+<div class="step" data-id="ng3" data-tags="">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">NG+ Step 3</div>
+  <h3>Subterranean Shunning-Grounds ? Three Fingers</h3>
+  <p>In Leyndell, head to the sewers. Navigate to the very bottom - past Mohg the Omen's boss room. Behind the altar in the room past Mohg, <strong>hit the altar</strong> - it's an illusory wall. Then <strong>hit the floor behind it</strong> - also illusory. Drop down through a long platforming section.</p>
+  <p>At the bottom, reach the <strong>Frenzied Flame Proscription</strong>. <strong>Remove ALL armor and weapons.</strong> Open the door. The Three Fingers embrace you and brand you with the Frenzied Flame.</p>
+</div>
+
+<div class="warn">
+  <h4>? This Locks You Into the Frenzied Flame Ending</h4>
+  <p>After accepting the Frenzied Flame, you CANNOT choose any other ending on this playthrough. That's exactly what you want. No need to do any questlines. Just kill the required bosses and the ending triggers automatically.</p>
+</div>
+
+<div class="step" data-id="ng4" data-tags="boss">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">NG+ Step 4</div>
+  <h3>Kill the Required Bosses</h3>
+  <p>Minimum bosses to reach the final fight:</p>
+  <ul>
+    <li>Margit ? Godrick (already done for Rune)</li>
+    <li>Rennala (already done for Rune)</li>
+    <li>Godfrey, Golden Shade (Leyndell)</li>
+    <li>Morgott (Leyndell)</li>
+    <li>Fire Giant (Mountaintops)</li>
+    <li>Burn the Erdtree</li>
+    <li>Godskin Duo (Farum Azula) - sleep pots still work</li>
+    <li>Maliketh (Farum Azula)</li>
+    <li>Godfrey / Hoarah Loux (Ashen Capital)</li>
+    <li>Radagon &amp; Elden Beast (final boss)</li>
+  </ul>
+  <p>At your level with +10 weapons, most of these fights will last under 2 minutes.</p>
+</div>
+
+<div class="step" data-id="ng5" data-tags="">
+  <div class="step-checkbox"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+  <div class="step-num">NG+ Step 5</div>
+  <h3>Lord of Frenzied Flame Ending</h3>
+  <p>After the Elden Beast dies, approach Marika's remains. Because you carry the Frenzied Flame, the game <strong>automatically triggers</strong> the Lord of Frenzied Flame ending. <strong>Achievement unlocked: Lord of Frenzied Flame.</strong></p>
+  <p>If every other base-game achievement is already unlocked, the <strong>Elden Ring</strong> all-achievements reward pops here. If it does not, check the ending warning before Step 70 first: the common missing achievement is <strong>Elden Lord</strong>.</p>
+</div>
+
+<footer>
+  Achievement route complete<br>
+  Now go touch grace, Tarnished.
+</footer>
+
+</div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'er100_checklist';
+  const SCROLL_KEY  = 'er100_scroll';
+  const steps = document.querySelectorAll('.step[data-id]');
+  const barFill = document.getElementById('bar');
+  const label = document.getElementById('label');
+  const pct = document.getElementById('pct');
+  const completeBanner = document.getElementById('completeBanner');
+  const total = steps.length;
+
+  // -- STATE ENCODE/DECODE (clipboard-safe base64) --
+  function encodeState() {
+    const ids = [];
+    steps.forEach(s => { if (s.classList.contains('done')) ids.push(s.dataset.id); });
+    return ids.length ? btoa(ids.join(',')) : '';
+  }
+
+  function decodeState(code) {
+    try {
+      const ids = atob(code.trim()).split(',');
+      const map = {};
+      ids.forEach(id => { if (id) map[id] = 1; });
+      return map;
+    } catch(e) { return null; }
+  }
+
+  // -- LOAD SAVED STATE (localStorage with clipboard backup) --
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+
+  function saveState() {
+    const state = {};
+    steps.forEach(s => { if (s.classList.contains('done')) state[s.dataset.id] = 1; });
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+  }
+
+  function updateProgress() {
+    const checked = document.querySelectorAll('.step.done').length;
+    const p = total > 0 ? Math.round((checked / total) * 100) : 0;
+    barFill.style.width = p + '%';
+    label.textContent = checked + ' / ' + total;
+    pct.textContent = p + '%';
+    completeBanner.classList.toggle('visible', checked === total);
+  }
+
+  // Apply saved state
+  steps.forEach(step => {
+    if (saved[step.dataset.id]) step.classList.add('done');
+    step.addEventListener('click', () => {
+      step.classList.toggle('done');
+      saveState();
+      updateProgress();
+    });
+  });
+
+  // -- SCROLL POSITION PERSISTENCE --
+  let scrollTimer;
+  window.addEventListener('scroll', () => {
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => {
+      try { localStorage.setItem(SCROLL_KEY, Math.round(window.scrollY)); } catch(e) {}
+    }, 300);
+  });
+
+  window.addEventListener('load', () => {
+    try {
+      const s = localStorage.getItem(SCROLL_KEY);
+      if (s) window.scrollTo(0, parseInt(s));
+    } catch(e) {}
+  });
+
+  // -- RESUME BUTTON --
+  document.getElementById('jumpBtn').addEventListener('click', () => {
+    const first = Array.from(steps).find(s => !s.classList.contains('done') && !s.classList.contains('hidden'));
+    if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  // -- COPY SAVE --
+  function showSaveCode(code) {
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:9999;display:flex;align-items:center;justify-content:center';
+    box.innerHTML = `
+      <div style="background:#101018;border:1px solid #c8aa6e;border-radius:8px;padding:32px;max-width:560px;width:90%;font-family:'EB Garamond',serif">
+        <div style="font-family:'Cinzel',serif;color:#c8aa6e;font-size:15px;margin-bottom:12px;letter-spacing:2px">SAVE CODE</div>
+        <p style="color:#a0a098;font-size:14px;margin-bottom:14px">Select all and copy this code. Paste it in Notepad or anywhere safe. Next time, click <strong style="color:#c8aa6e">Load Save</strong> and paste it back.</p>
+        <textarea id="saveCodeTA" readonly style="width:100%;height:80px;background:#08080d;border:1px solid #444;border-radius:4px;color:#c8aa6e;font-family:monospace;font-size:12px;padding:10px;resize:none;word-break:break-all">${code}</textarea>
+        <div style="display:flex;gap:10px;margin-top:16px">
+          <button id="saveCodeCopy" style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:1px;padding:8px 16px;border-radius:3px;border:1px solid #c8aa6e;background:rgba(200,170,110,0.1);color:#c8aa6e;cursor:pointer">Copy to Clipboard</button>
+          <button id="saveCodeClose" style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:1px;padding:8px 16px;border-radius:3px;border:1px solid #444;background:transparent;color:#888;cursor:pointer">Close</button>
+        </div>
+      </div>`;
+    document.body.appendChild(box);
+    const ta = box.querySelector('#saveCodeTA');
+    ta.focus(); ta.select();
+    box.querySelector('#saveCodeCopy').addEventListener('click', () => {
+      ta.select();
+      try { document.execCommand('copy'); } catch(e) {}
+      if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
+      box.querySelector('#saveCodeCopy').textContent = 'Copied!';
+    });
+    box.querySelector('#saveCodeClose').addEventListener('click', () => document.body.removeChild(box));
+  }
+
+  document.getElementById('copyBtn').addEventListener('click', () => {
+    const code = encodeState();
+    if (!code) { alert('Nothing checked yet - check off some steps first.'); return; }
+    showSaveCode(code);
+  });
+
+  // -- LOAD SAVE --
+  document.getElementById('loadBtn').addEventListener('click', () => {
+    const code = prompt('Paste your save code here:');
+    if (!code) return;
+    const map = decodeState(code);
+    if (!map) { alert('Invalid save code.'); return; }
+    steps.forEach(s => {
+      map[s.dataset.id] ? s.classList.add('done') : s.classList.remove('done');
+    });
+    saveState();
+    updateProgress();
+    applyFilter();
+  });
+
+  // -- FILTER BUTTONS --
+  let activeFilter = 'all';
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeFilter = btn.dataset.filter;
+      applyFilter();
+    });
+  });
+
+  function applyFilter() {
+    steps.forEach(step => {
+      const tags = step.dataset.tags || '';
+      const isDone = step.classList.contains('done');
+      let show = true;
+      if (activeFilter === 'remaining') show = !isDone;
+      else if (activeFilter === 'done') show = isDone;
+      else if (activeFilter === 'boss') show = tags.includes('boss');
+      else if (activeFilter === 'legendary') show = tags.includes('legendary');
+      step.classList.toggle('hidden', !show);
+    });
+  }
+
+  // -- RESET --
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    if (!confirm('Reset all progress? This cannot be undone.')) return;
+    steps.forEach(s => s.classList.remove('done'));
+    try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(SCROLL_KEY); } catch(e) {}
+    updateProgress();
+    applyFilter();
+  });
+
+  updateProgress();
+})();
+</script>
+</body>
+</html>
+
+
+
+
